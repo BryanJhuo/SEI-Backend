@@ -11,7 +11,7 @@ class Config:
     # Gemini API 設定
     GEMINI_API_TOKEN = os.getenv("GEMINI_API_TOKEN")
     GEMINI_PROJECT_ID = os.getenv("GEMINI_PROJECT_ID")
-    GEMINI_API_BASE_URL = "https://cloud.geminidata.com/api/portal/api10"
+    GEMINI_API_BASE_URL = "https://workshop.cloud.geminidata.com/api/portal/api10"
 
     # OpenRouter API 設定
     OPENROUTER_API_KEY = os.getenv("OPENROUTER_API_KEY")

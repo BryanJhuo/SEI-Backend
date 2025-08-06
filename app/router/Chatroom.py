@@ -41,6 +41,7 @@ def generate_channel_id(user_id: str):
     random_code = ''.join(secrets.choice(string.ascii_lowercase + string.digits) for _ in range(6))
     return f"chatroom-{user_id}-{timestamp}-{random_code}"
 
+# MARK: Call LLM API
 def call_llm_api(message: str) -> str:
     """
     呼叫 Gemini LLM API 取得 ChatBot 回覆
@@ -64,24 +65,23 @@ def call_llm_api(message: str) -> str:
         headers = {
             'Authorization': f'Bearer {api_token}',
             'x-application-tenant': project_id,
-            'Content-Type': 'application/json'
         }
         
-        # 建立新的聊天會話
-        new_chat_response = requests.post(
-            f'{api_base_url}/assistant/chat/create',
+        # 取得聊天列表
+        chatListResponse = requests.get(
+            f'{api_base_url}/assistant/chat/list',
             headers=headers,
-            json={}
         )
-        
-        if new_chat_response.status_code != 200:
-            raise Exception(f"Failed to create chat: {new_chat_response.status_code}")
-        
+
+        print("=== Get Chat List Response Code {} {} ===".format(chatListResponse.status_code, chatListResponse.text))
+        if chatListResponse.status_code != 200:
+            raise Exception(f"Failed to get chat list: {chatListResponse.status_code}")
+
         # 取得聊天 ID
-        chat_id = new_chat_response.json().get('data', {}).get('insertedId')
-        
+        chat_id = chatListResponse.json().get('data', [])[0].get('_id')
         if not chat_id:
             raise Exception("Failed to get chat ID from response")
+        print("=== Chat ID (First Chat) {} ===".format(chat_id))
         
         # 發送訊息到 Gemini API
         chat_data = {
@@ -356,10 +356,7 @@ async def send_message(request: MessageRequest):
         user_message_id = user_message_response["message"]["id"]
         
         # 2. 呼叫 LLM API 取得 ChatBot 回覆
-        # bot_reply = call_llm_api(request.message) 
-
-        # Call OpenRouter API to get ChatBot reply
-        bot_reply = call_openrouter_api(request.message)
+        bot_reply = call_llm_api(request.message) 
         
         # 3. 發送 ChatBot 回覆訊息
         chatbot_user_id = "chatbot-system"
